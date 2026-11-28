@@ -4,6 +4,8 @@ project(FatRayTracer LANGUAGES CXX)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 option(BUILD_SHARED_LIBS "Build shared libraries" OFF)
 
+
+
 include(FetchContent)
 
 FetchContent_Declare(SFML
@@ -14,27 +16,38 @@ FetchContent_Declare(SFML
     SYSTEM)
 FetchContent_MakeAvailable(SFML)
 
-# Automatically find all header files in include/Core
-file(GLOB CORE_HEADERS include/Core/*.h)
-# Automatically find all source files in src/Core
-file(GLOB CORE_SOURCES src/Core/*.cpp)
+# Automatically find all header files in src/core
+file(GLOB CORE_HEADERS src/core/*.h)
+# Automatically find all source files in src/core
+file(GLOB CORE_SOURCES src/core/*.cpp)
 
-# Automatically find all header files in include/Render
-file(GLOB RENDER_HEADERS include/Render/*.h)
-# Automatically find all source files in src/Render
-file(GLOB RENDER_SOURCES src/Render/*.cpp)
+# Automatically find all header files in src/platform
+file(GLOB PLATFORM_HEADERS src/platform/*.h)
+# Automatically find all source files in src/platform
+file(GLOB PLATFORM_SOURCES src/platform/*.cpp)
 
-# Automatically find all header files in include/Utils
-file(GLOB UTILS_HEADERS include/Utils/*.h)
-# Automatically find all source files in src/Utils
-file(GLOB UTILS_SOURCES src/Utils/*.cpp)
+# Automatically find all header files in src/rendering
+file(GLOB RENDER_HEADERS src/rendering/*.h)
+# Automatically find all source files in src/rendering
+file(GLOB RENDER_SOURCES src/rendering/*.cpp)
 
 
 # Add main.cpp and the core sources to the executable
-add_executable(FatRayTracer src/main.cpp ${CORE_SOURCES} ${RENDER_SOURCES} ${UTILS_SOURCES})
+add_executable(FatRayTracer src/application/main.cpp ${CORE_SOURCES} ${RENDER_SOURCES} ${PLATFORM_SOURCES}
+        src/core/SceneObject.h
+        src/application/scene_suzanne.cpp
+        src/application/scene_suzanne.h
+        src/rendering/raytracing/Render.h
+        src/rendering/raytracing/Render.cpp
+        src/rendering/common/Camera.cpp
+        src/assets/StlLoader.cpp
+        src/assets/StlLoader.h
+        src/rendering/common/PixelBuffer.cpp)
 
 # Specify the include directories
-target_include_directories(FatRayTracer PRIVATE include)
+target_include_directories(FatRayTracer PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
 
 target_link_libraries(FatRayTracer PRIVATE sfml-graphics)
 target_compile_features(FatRayTracer PRIVATE cxx_std_17)
