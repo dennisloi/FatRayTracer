@@ -1,5 +1,7 @@
 #pragma once
 
+constexpr float MIN_LENGTH = 1e-6;
+
 class Vector3
 {
 
@@ -15,8 +17,6 @@ public:
     Vector3(float x_, float y_, float z_);
 
     // Overload for the sum operator
-    // This operator takes reference to another Vector3
-    // The const keywords are used because the sum operator doesn't modify the content of the Vectors
     Vector3 operator+(const Vector3& other) const;
 
     // Overload for the subtraction operator
@@ -26,14 +26,21 @@ public:
     Vector3 operator/(float scalar) const;
 
     // Overload for the multiplication operator
-    Vector3 operator*(float coefficient) const;
-    Vector3 &operator*=(float coefficient);
-    Vector3 &operator/=(float scalar);
+    Vector3 operator*(float scalar) const;
+
+    Vector3& operator+=(const Vector3 & other);
+    Vector3& operator-=(const Vector3& other);
+    Vector3& operator*=(float scalar);
+    Vector3& operator/=(float scalar);
 
     // Method to calculate the length
-    float getLength() const;
 
-    
+    [[nodiscard]] float getLength() const;
+
+    Vector3& normalize();
+    Vector3& cross(const Vector3& other);
+
+
 };
 
 // Function for the dot product
@@ -44,8 +51,8 @@ Vector3 cross(const Vector3& v1, const Vector3& v2);
 
 Vector3 normalize(const Vector3& v1);
 
+Vector3 lerp(const Vector3& start, const Vector3& end, float t);
+
 Vector3 getRandomDirection();
 
 Vector3 getRandomDirectionInHemisphere(const Vector3& normal);
-
-Vector3 lerp(const Vector3& start, const Vector3& end, float t);

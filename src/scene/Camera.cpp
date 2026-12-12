@@ -1,4 +1,4 @@
-#include "rendering/common/Camera.h"
+#include "scene/Camera.h"
 #include "core/Vector.h"
 
 // Constructor

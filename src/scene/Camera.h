@@ -1,9 +1,9 @@
 #pragma once
 
-#include "core/Vector.h"
-#include "core/Sphere.h"
-#include "rendering/common/PixelBuffer.h"
 #include <memory>
+#include "../geometry/Sphere.h"
+#include "core/Vector.h"
+#include "rendering/common/PixelBuffer.h"
 
 enum class ProjectionType {
     Prospective,

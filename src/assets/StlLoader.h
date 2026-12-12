@@ -1,7 +1,7 @@
 #pragma once
-#include "core/SceneObject.h"
 #include <memory>
 #include <vector>
+#include "../scene/SceneObject.h"
 
 
 std::vector<std::shared_ptr<SceneObject>> loadSTL(

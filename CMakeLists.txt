@@ -34,15 +34,32 @@ file(GLOB RENDER_SOURCES src/rendering/*.cpp)
 
 # Add main.cpp and the core sources to the executable
 add_executable(FatRayTracer src/application/main.cpp ${CORE_SOURCES} ${RENDER_SOURCES} ${PLATFORM_SOURCES}
-        src/core/SceneObject.h
+        src/scene/SceneObject.h
         src/application/scene_suzanne.cpp
         src/application/scene_suzanne.h
         src/rendering/raytracing/Render.h
         src/rendering/raytracing/Render.cpp
-        src/rendering/common/Camera.cpp
+        src/scene/Camera.cpp
         src/assets/StlLoader.cpp
         src/assets/StlLoader.h
-        src/rendering/common/PixelBuffer.cpp)
+        src/rendering/common/PixelBuffer.cpp
+        src/scene/Scene.cpp
+        src/scene/Scene.h
+        src/geometry/Sphere.cpp
+        src/geometry/Mesh3.cpp
+        src/geometry/Mesh3.h
+        src/materials/Material.cpp
+        src/materials/Material.h
+        src/materials/Material.h
+        src/core/Transform.cpp
+        src/core/Transform.h
+        src/geometry/Triangle.cpp
+        src/rendering/raytracing/Intersection.cpp
+        src/rendering/raytracing/Intersection.h
+        src/rendering/raytracing/HitRecord.h
+        src/rendering/raytracing/Scattering.cpp
+        src/rendering/raytracing/Scattering.h
+)
 
 # Specify the include directories
 target_include_directories(FatRayTracer PRIVATE
@@ -50,7 +67,7 @@ target_include_directories(FatRayTracer PRIVATE
 )
 
 target_link_libraries(FatRayTracer PRIVATE sfml-graphics)
-target_compile_features(FatRayTracer PRIVATE cxx_std_17)
+target_compile_features(FatRayTracer PRIVATE cxx_std_20)
 
 if(WIN32)
     add_custom_command(

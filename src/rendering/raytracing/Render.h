@@ -1,9 +1,9 @@
 #pragma once
 
-#include "../common/Camera.h"
+#include "../../scene/Camera.h"
+#include "../../scene/SceneObject.h"
 #include "core/Color.h"
 #include "core/Ray.h"
-#include "core/SceneObject.h"
 
 #include <future>
 #include <memory>
@@ -20,7 +20,7 @@ class renderRectangle3
         bool rendering;
 
         // Constructor
-        renderRectangle3(int sx, int ex, int sy, int ey)
+        renderRectangle3(const int sx, const int ex, const int sy, const int ey)
             : startX(sx), endX(ex), startY(sy), endY(ey), done(false), rendering(false){}
 
 };
@@ -64,7 +64,7 @@ class Render3
 
         // Takes a ray and a scene, and outputs a color
         Color renderRay(
-            Ray3 ray);
+            Ray3 ray) const;
 
         // Takes the camera settings and generates rays
         Ray3 createRay(

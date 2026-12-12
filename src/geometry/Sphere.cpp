@@ -1,19 +1,22 @@
-#include "core/Sphere.h"
+#include "Sphere.h"
 #include "core/Ray.h"
 
 #include <cmath>
-#include <stdexcept>
 
 // Constructor
-Sphere::Sphere(Vector3 Origin_, float radius_)
+Sphere::Sphere(const Vector3 Origin_, const float radius_)
     : Origin(Origin_), radius(radius_) {}
 
 // Check intersection
+
+/*
 bool Sphere::Intersect(const Ray3 &ray, Ray3 &reflection) const
 {
 
+    const Vector3& origin{getO()};
+
     // Calculate the vector from the ray origin to the sphere center
-    Vector3 L = Origin - ray.origin; // Sphere's center - Ray's origin
+    Vector3 L = origin - ray.origin; // Sphere's center - Ray's origin
 
     // Calculate the projection of L onto the ray direction
     float tc = dot(L, ray.direction);
@@ -74,3 +77,4 @@ bool Sphere::Intersect(const Ray3 &ray, Ray3 &reflection) const
 
     return true; // Intersection occurred
 }
+*/

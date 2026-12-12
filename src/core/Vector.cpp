@@ -4,50 +4,55 @@
 #include <stdexcept>
 
 // Default constructor that initializes a vector with all zeroes
-Vector3::Vector3()
-    : x(0.0f), y(0.0f), z(0.0f) {}
+Vector3::Vector3() : x(0.0f), y(0.0f), z(0.0f) {}
 
 // Parameterized constructor
-Vector3::Vector3(float x_, float y_, float z_)
-    : x(x_), y(y_), z(z_) {}
+Vector3::Vector3(const float x_, const float y_, const float z_) : x(x_), y(y_), z(z_) {}
 
 // Vector addition
-Vector3 Vector3::operator+(const Vector3 &other) const
-{
-    return {x + other.x, y + other.y, z + other.z};
-}
+Vector3 Vector3::operator+(const Vector3 &other) const { return {x + other.x, y + other.y, z + other.z}; }
 
 // Vector subtraction
-Vector3 Vector3::operator-(const Vector3 &other) const
-{
-    return {x - other.x, y - other.y, z - other.z};
-}
+Vector3 Vector3::operator-(const Vector3 &other) const { return {x - other.x, y - other.y, z - other.z}; }
 
 // Division
-Vector3 Vector3::operator/(float scalar) const
-{
-    if (scalar == 0.0f)
-    {
+Vector3 Vector3::operator/(const float scalar) const {
+    if (scalar == 0.0f) {
         throw std::invalid_argument("Division by zero in Vector3.");
     }
     return {x / scalar, y / scalar, z / scalar};
 }
 
 // Multiplication
-Vector3 Vector3::operator*(const float coefficient) const
-{
-    return {x * coefficient, y * coefficient, z * coefficient};
+Vector3 Vector3::operator*(const float scalar) const {
+    return {x * scalar, y * scalar, z * scalar};
 }
 
-Vector3& Vector3::operator*=(const float coefficient) {
-    x *= coefficient;
-    y *= coefficient;
-    z *= coefficient;
+Vector3 &Vector3::operator+=(const Vector3 &other) {
+    x += other.x;
+    y += other.y;
+    z += other.z;
 
     return *this;
 }
 
-Vector3& Vector3::operator/=(const float scalar) {
+Vector3 &Vector3::operator-=(const Vector3 &other) {
+    x -= other.x;
+    y -= other.y;
+    z -= other.z;
+
+    return *this;
+}
+
+Vector3 &Vector3::operator*=(const float scalar) {
+    x *= scalar;
+    y *= scalar;
+    z *= scalar;
+
+    return *this;
+}
+
+Vector3 &Vector3::operator/=(const float scalar) {
     if (scalar == 0.0f) {
         throw std::domain_error("Division by zero in Vector3.");
     }
@@ -57,41 +62,18 @@ Vector3& Vector3::operator/=(const float scalar) {
     z /= scalar;
 
     return *this;
-
 }
 
-// Length calculation
-float Vector3::getLength() const
-{
-    return std::sqrt(x * x + y * y + z * z);
-}
-
-
-
-// Dot product
-float dot(const Vector3& v1, const Vector3& v2)
-{
-    return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
-}
-
-// Cross product
-Vector3 cross(const Vector3& v1, const Vector3& v2)
-{
-    return {
-        v1.y * v2.z - v1.z * v2.y,
-        v1.z * v2.x - v1.x * v2.z,
-        v1.x * v2.y - v1.y * v2.x};
-}
-
-Vector3 normalize(const Vector3& v){
-float length = v.getLength();
-    if (length < 1e-6)
-    {
+Vector3& Vector3::normalize() {
+    const float length = getLength();
+    if (length < MIN_LENGTH) {
         throw std::invalid_argument("Ray direction vector cannot be zero.");
     }
-    return v / length;
-}
 
+    *this /= length;
+
+    return *this;
+}
 // TODO move out from here
 
 // float randomValueNormalDistribution(unsigned int seed){
@@ -100,12 +82,33 @@ float length = v.getLength();
 //     float rho = sqrt(-2 * log)
 // }
 
+// Length calculation
+float Vector3::getLength() const { return std::sqrt(x * x + y * y + z * z); }
+
+Vector3 normalize(const Vector3 &v) {
+    const float length = v.getLength();
+    if (length < MIN_LENGTH) {
+        throw std::invalid_argument("Ray direction vector cannot be zero.");
+    }
+    return v / length;
+}
+// Dot product
+float dot(const Vector3 &v1, const Vector3 &v2) { return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z; }
+
+// Cross product
+Vector3 cross(const Vector3 &v1, const Vector3 &v2) {
+    return {v1.y * v2.z - v1.z * v2.y, v1.z * v2.x - v1.x * v2.z, v1.x * v2.y - v1.y * v2.x};
+}
+
+Vector3 lerp(const Vector3& start, const Vector3& end, const float t) { return start + (end - start) * t; }
+
+
 Vector3 getRandomDirection() {
     // Generate a random theta (azimuthal angle) between [0, 2π]
-    float theta = 2.0f * M_PI * ((float)rand() / RAND_MAX);
+    const float theta = 2.0f * M_PI * (static_cast<float>(rand()) / RAND_MAX);
 
     // Generate a random value for cosine of phi, between [-1, 1]
-    float cosPhi = 2.0f * ((float)rand() / RAND_MAX) - 1.0f;
+    float cosPhi = 2.0f * (static_cast<float>(rand()) / RAND_MAX) - 1.0f;
 
     // Calculate phi (polar angle), using acos to get angle in [0, π]
     float phi = acos(cosPhi);
@@ -124,18 +127,14 @@ Vector3 getRandomDirection() {
 }
 
 // Return a random vector inside the hemisphere with respect to the normal vector
-Vector3 getRandomDirectionInHemisphere(const Vector3& normal) {
+Vector3 getRandomDirectionInHemisphere(const Vector3 &normal) {
 
-        Vector3 randomDir = getRandomDirection();
+    Vector3 randomDir = getRandomDirection();
 
-        // Make sure it's in the hemisphere defined by the normal
-        if (dot(randomDir, normal) < 0.0f) {
-            randomDir = randomDir * -1.0f; // Flip the direction to be in the same hemisphere as the normal
-        }
-
-        return randomDir;
+    // Make sure it's in the hemisphere defined by the normal
+    if (dot(randomDir, normal) < 0.0f) {
+        randomDir = randomDir * -1.0f; // Flip the direction to be in the same hemisphere as the normal
     }
 
-Vector3 lerp(const Vector3& start, const Vector3& end, float t) {
-    return start + (end - start) * t;
+    return randomDir;
 }
